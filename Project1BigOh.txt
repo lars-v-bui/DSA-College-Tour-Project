@@ -1,0 +1,120 @@
+Lars V.
+Big OH for Project 1
+
+Data members of Trip:
+
+vector<Entry> thetrip;	 //trip as sequences of pairs of colleges; size = L; triplength from user L = 1.. N
+vector<Entry> college_map;  //all pairs of N colleges with their distances; size NxN
+vector<string> custom;  //list of colleges which is subset of all colleges; size C = 1.. N
+
+bool Trip::in_trip(string college) const
+{
+	for (int i = 0; i < thetrip.size(); ++i)	 --- loop header: O(1)
+	{						 --- trip length L, worst case: L = N
+		if (college == thetrip[i].get_from() ||  --- loop body: O(1)  
+			college == thetrip[i].get_to())  ====================================
+			return true;			 L x (O(1) + O(1)) = O(L), Worst Case = O(N), when L=N
+	}
+	return false;
+}
+
+
+
+
+// is college is in custom selection (if one exists)
+\
+bool Trip::in_custom(string college) const
+{						   ---loop header: O(1)
+	for (int i = 0; i < custom.size(); ++i)    ---size C of custom college choices; C = 1.. N
+	{
+		if (college == custom[i])          ---loop body: O(1)
+			return true;		   =============================================
+	}					   C x (O(1) + O(1)) = O(C), Worst Case = O(N), when C=N
+	return false;
+}
+
+
+
+void Trip::plan_trip_rec(int triplength, string start)
+{
+	if (triplength == 0)
+		return;     \     
+				--this block: O(1)
+	bool added = false; /
+	string from;
+	string to;
+
+	for (int i = 0; i < college_map.size(); ++i)          --- worst case: N^2 times(all college/college distance pairs)
+	{
+		from = college_map[i].get_from();	      --- O(1), per iteration
+
+		if (!custom.empty() && !in_custom(from))      --- without customization: O(1), worst case O(C); per iteration
+			continue; //from is not in custom list
+
+		to = college_map[i].get_to();		      ---------O(1)
+
+		if (!custom.empty() && !in_custom(to))        --- without customization: O(1), worst case O(C); per iteration
+			continue; //from is not in custom lis
+
+
+		if (from == start)			     ----O(1) tested per iteration
+		{
+
+			if (!in_trip(to))				---triplength L many cases (where from==start)
+			{						   in_trip costs 1,2,... L-1
+				Entry* nextcoll = new Entry(from, to,
+					college_map[i].get_distance()); ---body: O(1)
+				thetrip.push_back(*nextcoll);
+				added = true;
+			}
+		}
+		if (added)
+			break;
+	}
+	if (!added)
+		return; // no new college can be added to trip
+	plan_trip_rec(triplength - 1, to); // college_map); -----triplength L recursive function calls
+}
+
+
+
+Pattern without customization of trip:
+
+triplength = L    O(1) + O(N^2) x O(1) + 1
+             L-1  O(1) + O(N^2) x O(1) + 2
+             L-2  O(1) + O(N^2) x O(1) + 3
+             ...
+             1    O(1) + O(N^2) x O(1) + L
+	     =============================
+		L x O(1) + L x O(N^2) + sum 1.. L = O(1) + O(L x N^2) + O(L^2) = O(L x N^2) bec L < N
+										=O(N^3) worst case, L = N
+
+Pattern with customization of trip:
+
+triplength = L    O(1) + O(N^2) x (O(1) + O(C)) + 1
+             L-1  O(1) + O(N^2) x (O(1) + O(C)) + 2
+             L-2  O(1) + O(N^2) x (O(1) + O(C)) + 3
+	     ...
+	     1    (1) + O(N^2) x (O(1) + O(C)) + L
+	     =====================================
+		  L x O(1) + L x O(N^2) + L x O(C x N^2) + sum 1.. L = 
+		  
+		  O(1) + O(L x N^2) + O(L x C x N^2) + O(L^2) = O(L x C x N^2), L < N, C < N
+							      = O(N^4) worst case, L = C = N 
+
+							-Could be improved to O(N^3) by having seperate "custom map" for 
+							 colleges on custom list (at cost of having to store a second 
+							 vector<Entry> with size up to the overall college_map;
+
+
+
+
+
+
+
+
+
+
+
+
+
